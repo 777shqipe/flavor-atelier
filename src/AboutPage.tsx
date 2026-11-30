@@ -4,12 +4,11 @@ import { pauseWhenOffscreen } from "./offscreen";
 import { useT } from "./i18n";
 import { aboutPageStrings } from "./i18n/strings/AboutPage";
 import { Peel } from "./Peel";
-import { Suppliers } from "./Suppliers";
 import { TimeMachine } from "./TimeMachine";
 import "./about.css";
 
 /** Our story up top, the time-machine history, then the supplier side of the business. */
-export function AboutPage({ onContact }: { onContact: () => void }) {
+export function AboutPage() {
   const s = useT(aboutPageStrings);
   const hero = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -56,7 +55,6 @@ export function AboutPage({ onContact }: { onContact: () => void }) {
       </section>
 
       <TimeMachine />
-      <Suppliers onContact={onContact} />
     </main>
   );
 }
