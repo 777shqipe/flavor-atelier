@@ -6,7 +6,6 @@ import { aboutPageStrings } from "./i18n/strings/AboutPage";
 import { Peel } from "./Peel";
 import { Suppliers } from "./Suppliers";
 import { TimeMachine } from "./TimeMachine";
-import { WhyFilm } from "./WhyFilm";
 import "./about.css";
 
 /** Our story up top, the time-machine history, then the supplier side of the business. */
@@ -57,8 +56,6 @@ export function AboutPage({ onContact }: { onContact: () => void }) {
       </section>
 
       <TimeMachine />
-      {/* The price explanation follows the timeline, so visitors get the story first. */}
-      <WhyFilm />
       <Suppliers onContact={onContact} />
     </main>
   );
