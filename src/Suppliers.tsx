@@ -125,11 +125,11 @@ export function Suppliers({ onContact }: { onContact: () => void }) {
         <div className="page-hero-inner">
           <header className="page-head">
             <p className="eyebrow light">{s.eyebrow}</p>
-            <h2 id="suppliers-title">
+            <h1 id="suppliers-title">
               {s.heroTitle}
               <br />
               {s.heroTitleLine2}
-            </h2>
+            </h1>
             <p className="lead">{s.heroLead}</p>
             <div className="hero-actions">
               <button className="button cream" type="button" onClick={onContact}>
