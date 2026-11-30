@@ -14,6 +14,8 @@ import { pageUrl, routeFromLocation } from "./navigation";
 import { revealIn } from "./reveal";
 
 const loadAbout = () => import("./AboutPage");
+const loadSuppliers = () => import("./Suppliers");
+const Suppliers = lazy(() => loadSuppliers().then((module) => ({ default: module.Suppliers })));
 const loadStores = () => import("./StoresPage");
 const loadContact = () => import("./ContactPanel");
 const prepareContact = () => { void loadContact().catch(() => {}); };
@@ -23,7 +25,7 @@ const ContactPanel = lazy(() => loadContact().then((module) => ({ default: modul
 const BinPile = lazy(() => import("./BinPile").then((module) => ({ default: module.BinPile })));
 const Flyer = lazy(() => import("./Flyer").then((module) => ({ default: module.Flyer })));
 const Showcase = lazy(() => import("./Showcase").then((module) => ({ default: module.Showcase })));
-const loadPage = (page: Page) => page === "about" ? loadAbout() : page === "stores" ? loadStores() : Promise.resolve();
+const loadPage = (page: Page) => page === "about" ? loadAbout() : page === "stores" ? loadStores() : page === "suppliers" ? loadSuppliers() : Promise.resolve();
 const afterPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
 /** Effects inside Suspense commit only once all of that page's content is ready. */
@@ -259,7 +261,7 @@ function Footer({ onNavigate, onContact }: { onNavigate: (page: Page, anchor?: s
           <button type="button" onClick={() => onNavigate("about")}>
             <small>03</small> {s.footer.links.about}
           </button>
-          <button type="button" onClick={() => onNavigate("about", "suppliers")}>
+          <button type="button" onClick={() => onNavigate("suppliers")}>
             <small>04</small> {s.footer.links.suppliers}
           </button>
           <button type="button" onClick={onContact}>
@@ -453,7 +455,8 @@ export default function App() {
           <Suspense fallback={<LoadingPage />}>
           {page === "home" && <Home onNavigate={navigate} onContact={openContact} />}
           {page === "stores" && <StoresPage active={store} onSelect={setStore} />}
-          {page === "about" && <AboutPage onContact={() => openContact("stock")} />}
+          {page === "about" && <AboutPage />}
+          {page === "suppliers" && <main><Suppliers onContact={() => openContact("stock")} /></main>}
           <PageReady page={page} onReady={onPageReady} />
           </Suspense>
           </LoadBoundary>
