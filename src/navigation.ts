@@ -6,14 +6,15 @@ const prefixes = new Set(["vi", "zh", "it", "ja"]);
 export function routeFromLocation(location: LocationParts): { page: Page; anchor?: string } {
   const parts = location.pathname.split("/").filter(Boolean);
   if (prefixes.has(parts[0])) parts.shift();
-  let page: Page = parts[0] === "stores" || parts[0] === "about" ? parts[0] : "home";
+  let page: Page = parts[0] === "stores" || parts[0] === "about" || parts[0] === "suppliers" ? parts[0] : "home";
   let anchor: string | undefined;
   try {
     anchor = decodeURIComponent(location.hash.slice(1)) || undefined;
   } catch {
     anchor = undefined;
   }
-  if (!parts.length && (anchor === "contact" || anchor === "suppliers")) page = "about";
+  if ((!parts.length || page === "about") && (anchor === "suppliers" || anchor === "supply")) page = "suppliers";
+  if (!parts.length && anchor === "contact") page = "about";
   return { page, anchor };
 }
 
