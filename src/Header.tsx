@@ -8,9 +8,9 @@ import { pauseWhenOffscreen } from "./offscreen";
 import { STORES, currentStoreNotice } from "./stores";
 import "./header.css";
 
-export type Page = "home" | "stores" | "about";
+export type Page = "home" | "stores" | "about" | "suppliers";
 
-const LINKS: Page[] = ["home", "stores", "about"];
+const LINKS: Page[] = ["home", "stores", "about", "suppliers"];
 
 
 /** Label whose letters roll up one after another on hover. */
