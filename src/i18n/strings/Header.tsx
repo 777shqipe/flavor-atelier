@@ -2,7 +2,7 @@ import { defineStrings } from "..";
 
 export const headerStrings = defineStrings({
   en: {
-    nav: { home: "Home", stores: "Stores", about: "About us" },
+    nav: { home: "Home", stores: "Stores", about: "About us", suppliers: "Suppliers" },
     mainNav: "Main navigation",
     mobileNav: "Mobile navigation",
     contact: "Contact us",
@@ -14,7 +14,7 @@ export const headerStrings = defineStrings({
     foot: "Four stores across inner Melbourne",
   },
   vi: {
-    nav: { home: "Trang chủ", stores: "Cửa hàng", about: "Về chúng tôi" },
+    nav: { home: "Trang chủ", stores: "Cửa hàng", about: "Về chúng tôi", suppliers: "Nhà cung cấp" },
     mainNav: "Điều hướng chính",
     mobileNav: "Điều hướng trên điện thoại",
     contact: "Liên hệ",
@@ -26,7 +26,7 @@ export const headerStrings = defineStrings({
     foot: "Bốn cửa hàng khắp nội thành Melbourne",
   },
   zh: {
-    nav: { home: "首页", stores: "门店", about: "关于我们" },
+    nav: { home: "首页", stores: "门店", about: "关于我们", suppliers: "供应商" },
     mainNav: "主导航",
     mobileNav: "移动端导航",
     contact: "联系我们",
@@ -38,7 +38,7 @@ export const headerStrings = defineStrings({
     foot: "墨尔本市区四家门店",
   },
   it: {
-    nav: { home: "Home", stores: "Negozi", about: "Chi siamo" },
+    nav: { home: "Home", stores: "Negozi", about: "Chi siamo", suppliers: "Fornitori" },
     mainNav: "Navigazione principale",
     mobileNav: "Navigazione mobile",
     contact: "Contattaci",
@@ -50,7 +50,7 @@ export const headerStrings = defineStrings({
     foot: "Quattro negozi nel cuore di Melbourne",
   },
   ja: {
-    nav: { home: "ホーム", stores: "店舗", about: "私たちについて" },
+    nav: { home: "ホーム", stores: "店舗", about: "私たちについて", suppliers: "仕入先" },
     mainNav: "メインナビゲーション",
     mobileNav: "モバイルナビゲーション",
     contact: "お問い合わせ",
