@@ -1,0 +1,135 @@
+/* Kawaii biscuit loading row: 4 biscuits nibbled sequentially with crumbs & tiny heart. */
+
+.biscuit-loader {
+  display: grid;
+  place-items: center;
+  padding: 12px 0;
+}
+
+.bl-row {
+  --dur: 2.6s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.bl-item {
+  --delay: calc(var(--i, 0) * 0.42s);
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+.bl-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Biscuit body bounce, nibble wobbles, eaten vanish, and fresh pop-back */
+.bl-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bl-chomp var(--dur) var(--ease-out) var(--delay) infinite;
+}
+@keyframes bl-chomp {
+  0%, 10% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  14% { transform: translateY(-4px) rotate(-2deg) scale(1.03, 0.98); opacity: 1; }
+  18% { transform: translateY(0) rotate(-9deg) scale(1.07, 0.93); opacity: 1; }
+  26% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  38% { transform: translateY(1px) rotate(8deg) scale(0.95, 1.05); opacity: 1; }
+  46% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  58% { transform: translateY(2px) rotate(-6deg) scale(1.08, 0.88); opacity: 1; }
+  66%, 76% { transform: translateY(3px) rotate(0deg) scale(0); opacity: 0; }
+  84% { transform: translateY(-3px) rotate(-3deg) scale(1.12); opacity: 1; }
+  92%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+}
+
+/* Sequential bite mask layers */
+.bl-bite {
+  opacity: 0;
+}
+.bl-bite-1 {
+  animation: bl-mask-1 var(--dur) steps(1) var(--delay) infinite;
+}
+@keyframes bl-mask-1 {
+  0%, 17.9% { opacity: 0; }
+  18%, 75.9% { opacity: 1; }
+  76%, 100% { opacity: 0; }
+}
+.bl-bite-2 {
+  animation: bl-mask-2 var(--dur) steps(1) var(--delay) infinite;
+}
+@keyframes bl-mask-2 {
+  0%, 37.9% { opacity: 0; }
+  38%, 75.9% { opacity: 1; }
+  76%, 100% { opacity: 0; }
+}
+
+/* Flying crumbs on Nibbles 1 & 2 */
+.bl-crumbs circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.bl-c1 { animation: bl-crumb-1 var(--dur) var(--ease-out) var(--delay) infinite; }
+.bl-c2 { animation: bl-crumb-2 var(--dur) var(--ease-out) var(--delay) infinite; }
+.bl-c3 { animation: bl-crumb-3 var(--dur) var(--ease-out) var(--delay) infinite; }
+.bl-c4 { animation: bl-crumb-4 var(--dur) var(--ease-out) var(--delay) infinite; }
+
+@keyframes bl-crumb-1 {
+  0%, 17% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 1; transform: translate(6px, -6px) scale(1); }
+  32%, 100% { opacity: 0; transform: translate(11px, 4px) scale(0.5); }
+}
+@keyframes bl-crumb-2 {
+  0%, 17% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 1; transform: translate(2px, -9px) scale(1); }
+  32%, 100% { opacity: 0; transform: translate(5px, -2px) scale(0.4); }
+}
+@keyframes bl-crumb-3 {
+  0%, 37% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  40% { opacity: 1; transform: translate(7px, -4px) scale(1); }
+  52%, 100% { opacity: 0; transform: translate(12px, 6px) scale(0.5); }
+}
+@keyframes bl-crumb-4 {
+  0%, 37% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  40% { opacity: 1; transform: translate(-5px, -8px) scale(1); }
+  52%, 100% { opacity: 0; transform: translate(-8px, 3px) scale(0.4); }
+}
+
+/* Tiny kawaii pink heart rising when finished */
+.bl-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: bl-heart var(--dur) var(--ease-out) var(--delay) infinite;
+}
+@keyframes bl-heart {
+  0%, 58% { opacity: 0; transform: translateY(4px) scale(0.4); }
+  65% { opacity: 1; transform: translateY(-5px) scale(1.12); }
+  74% { opacity: 0.9; transform: translateY(-11px) scale(0.95); }
+  80%, 100% { opacity: 0; transform: translateY(-15px) scale(0.6); }
+}
+
+@media (max-width: 560px) {
+  .bl-row { gap: 10px; }
+  .bl-item { width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-body,
+  .bl-bite,
+  .bl-crumbs circle,
+  .bl-heart {
+    animation: none;
+  }
+  .bl-item:nth-child(2) .bl-bite-1 { opacity: 1; }
+  .bl-item:nth-child(3) .bl-bite-1,
+  .bl-item:nth-child(3) .bl-bite-2 { opacity: 1; }
+  .bl-item:nth-child(4) .bl-body { opacity: 0; }
+  .bl-item:nth-child(4) .bl-heart { opacity: 1; transform: translateY(-3px) scale(1); }
+}

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { flushSync } from "react-dom";
 import type { Topic } from "./ContactPanel";
 import { InstaShelf } from "./InstaShelf";
+import { BiscuitLoader } from "./BiscuitLoader";
 import { Header, type Page } from "./Header";
 import { Hero } from "./Hero";
 import { LoadBoundary } from "./LoadBoundary";
@@ -47,8 +48,14 @@ function LoadingPage({ failed = false, compact = false }: { failed?: boolean; co
   const { lang } = useLang();
   const copy = LOAD_COPY[lang];
   return <div className={compact ? "navigation-error" : "page-loading"} role={failed ? "alert" : "status"}>
-    <span>{failed ? copy.failed : copy.loading}</span>
-    {failed && <button type="button" onClick={() => window.location.reload()}>{copy.retry}</button>}
+    {failed ? (
+      <>
+        <span>{copy.failed}</span>
+        <button type="button" onClick={() => window.location.reload()}>{copy.retry}</button>
+      </>
+    ) : (
+      <BiscuitLoader label={copy.loading} />
+    )}
   </div>;
 }
 
@@ -364,10 +371,13 @@ export default function App() {
     window.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
   };
   const cover = async (next: Navigation, smooth = false) => {
-    await loadPage(next.to);
+    const preload = loadPage(next.to);
+    if (next.to !== renderedPage.current) {
+      readyPage.current = null;
+      flushSync(() => setPage(next.to));
+    }
+    await preload;
     if (next.n !== sequence.current) return;
-    if (readyPage.current !== next.to) readyPage.current = null;
-    flushSync(() => setPage(next.to));
     await waitForPage(next.to, next.n);
     await afterPaint();
     if (next.n !== sequence.current) return;

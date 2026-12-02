@@ -125,7 +125,6 @@ const Sticker = memo(function Sticker({ item, index }: { item: (typeof STICKERS)
       onPointerLeave={rest}
     >
       <p className="ct-reveal" aria-hidden={!peeled}>
-        <small>{s.psst}</small>
         {text.under}
       </p>
       <button className="ct-peel" type="button" aria-pressed={peeled} onClick={() => setPeeled((p) => !p)}>
