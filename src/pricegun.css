@@ -1,0 +1,430 @@
+/* Interactive Monarch-style price gun & retail shelf card in the home hero. */
+
+.price-gun {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  z-index: 8;
+  display: grid;
+  justify-items: center;
+  width: 68cqw;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  scale: 1;
+  transition: scale 0.95s var(--bounce) 0.75s, opacity 0.55s ease 0.75s;
+}
+.hero:not([data-ready]) .price-gun {
+  scale: 0.72;
+  opacity: 0;
+}
+.price-gun:focus-visible {
+  outline: none;
+}
+.price-gun:focus-visible .pg-status {
+  box-shadow: 0 0 0 2.5px var(--cream), 0 10px 22px -10px rgb(0 25 18 / 0.65);
+}
+
+.pg-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+/* ---------- Cute pastel sticker dispenser ------------------------------- */
+.pg-gun-wrap {
+  position: relative;
+  z-index: 4;
+  width: 54cqw;
+  margin-left: 16cqw;
+  margin-bottom: -7.6cqw;
+  transform-origin: 12% 58%;
+  rotate: -13deg;
+  filter: drop-shadow(0 2.2cqw 2.4cqw rgb(0 20 14 / 0.38)) drop-shadow(0 0.5cqw 0.5cqw rgb(0 20 14 / 0.24));
+  transition: transform 0.35s var(--spring);
+}
+.pg-gun {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pg-spool {
+  transform-origin: 116px 54px;
+  transform: rotate(calc(var(--turns, 0) * -48deg));
+  transition: transform 0.45s var(--spring);
+}
+
+.pg-trigger {
+  transform-origin: 154px 104px;
+  transition: transform 0.25s var(--spring);
+}
+
+/* Hover pre-tensions the gun & trigger before clicking */
+@media (hover: hover) {
+  .price-gun:hover .pg-gun-wrap {
+    transform: translate(-0.8cqw, 1.2cqw) rotate(-2.5deg);
+  }
+  .price-gun:hover .pg-trigger {
+    transform: rotate(-5deg);
+  }
+}
+
+/* Two identical keyframe pairs toggled by data-shot="a" | "b" so rapid clicks always re-fire cleanly */
+.price-gun[data-shot="a"] .pg-gun-wrap { animation: pg-plunge-a 0.36s var(--spring); }
+.price-gun[data-shot="b"] .pg-gun-wrap { animation: pg-plunge-b 0.36s var(--spring); }
+@keyframes pg-plunge-a {
+  0% { transform: translate(-0.8cqw, 1.2cqw) rotate(-2.5deg); }
+  28% { transform: translate(-2.6cqw, 6.2cqw) rotate(-7deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes pg-plunge-b {
+  0% { transform: translate(-0.8cqw, 1.2cqw) rotate(-2.5deg); }
+  28% { transform: translate(-2.6cqw, 6.2cqw) rotate(-7deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.price-gun[data-shot="a"] .pg-trigger { animation: pg-squeeze-a 0.34s var(--ease-out); }
+.price-gun[data-shot="b"] .pg-trigger { animation: pg-squeeze-b 0.34s var(--ease-out); }
+@keyframes pg-squeeze-a {
+  0% { transform: rotate(-4deg); }
+  28% { transform: rotate(-16deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes pg-squeeze-b {
+  0% { transform: rotate(-4deg); }
+  28% { transform: rotate(-16deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* ---------- Retail shelf price card -------------------------------------- */
+.pg-card {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 48cqw;
+  overflow: visible;
+  border: 1px solid rgb(0 40 30 / 0.16);
+  border-radius: 2.2cqw;
+  background: linear-gradient(180deg, #ffffff, #faf6ea);
+  color: #17140c;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0.6cqw 0.8cqw rgb(0 30 22 / 0.2),
+    0 3.2cqw 4cqw -1cqw rgb(0 28 20 / 0.45);
+  transition: transform 0.3s var(--spring);
+}
+.price-gun[data-shot="a"] .pg-card { animation: pg-recoil-a 0.34s var(--spring); }
+.price-gun[data-shot="b"] .pg-card { animation: pg-recoil-b 0.34s var(--spring); }
+@keyframes pg-recoil-a {
+  0% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(1.4cqw) scale(0.975); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes pg-recoil-b {
+  0% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(1.4cqw) scale(0.975); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.pg-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4cqw;
+  padding: 1.5cqw 2.4cqw;
+  border-radius: 2cqw 2cqw 0 0;
+  background: var(--green-900);
+  color: var(--cream);
+  font: 700 max(9px, 1.9cqw) / 1 var(--font-cond);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pg-card-head i {
+  flex: none;
+  width: 1.3cqw;
+  height: 1.3cqw;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.pg-price-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 0.5cqw;
+  padding: 3.6cqw 2.4cqw 3.2cqw;
+}
+
+.pg-rrp-label {
+  color: #55655e;
+  font: 700 max(9px, 1.85cqw) / 1 var(--font-cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pg-base-price {
+  position: relative;
+  display: inline-block;
+  color: #17140c;
+  font: 400 10.6cqw / 0.92 var(--font-display);
+  letter-spacing: -0.01em;
+  transition: opacity 0.25s ease;
+}
+.price-gun:not([data-step="0"]) .pg-base-price {
+  opacity: 0.34;
+}
+
+.pg-strike {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 52%;
+  height: 0.7cqw;
+  border-radius: 99px;
+  background: var(--tomato);
+  rotate: -6deg;
+  scale: 0 1;
+  transform-origin: left center;
+  transition: scale 0.25s var(--ease-out);
+}
+.price-gun:not([data-step="0"]) .pg-strike {
+  scale: 1 1;
+}
+
+/* Minimal crisp geometric impact ticks on stamp */
+.pg-impact {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.pg-impact line {
+  stroke: var(--green-900);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.price-gun:not([data-step="0"])[data-shot="a"] .pg-impact line { animation: pg-spark-a 0.32s var(--ease-out) forwards; }
+.price-gun:not([data-step="0"])[data-shot="b"] .pg-impact line { animation: pg-spark-b 0.32s var(--ease-out) forwards; }
+@keyframes pg-spark-a {
+  0% { opacity: 0; transform: scale(0.75); }
+  25% { opacity: 0.7; }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+@keyframes pg-spark-b {
+  0% { opacity: 0; transform: scale(0.75); }
+  25% { opacity: 0.7; }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+
+/* ---------- Stacked Monarch notched markdown labels ---------------------- */
+.pg-sticker {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 38cqw;
+  height: 15.2cqw;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0.7cqw 0.7cqw rgb(0 22 16 / 0.28)) drop-shadow(0 1.4cqw 1.6cqw rgb(0 22 16 / 0.24));
+  animation: pg-slap 0.38s var(--bounce) both;
+}
+@keyframes pg-slap {
+  0% { opacity: 0; scale: 1.28; }
+  35% { opacity: 1; }
+  100% { opacity: 1; scale: 1; }
+}
+
+.pg-sticker.s1 {
+  rotate: -4.2deg;
+  translate: calc(-50% - 1.2cqw) calc(-50% + 0.4cqw);
+}
+.pg-sticker.s2 {
+  z-index: 4;
+  rotate: 3.4deg;
+  translate: calc(-50% + 1.4cqw) calc(-50% - 0.6cqw);
+}
+.pg-sticker.s3 {
+  z-index: 5;
+  rotate: -1.8deg;
+  translate: -50% calc(-50% + 0.1cqw);
+}
+
+.pg-sticker-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pg-sticker.s1 .pg-sticker-shape {
+  fill: #ff622d;
+  stroke: #d94312;
+  stroke-width: 1.5;
+}
+.pg-sticker.s2 .pg-sticker-shape {
+  fill: #e3261b;
+  stroke: #b1170e;
+  stroke-width: 1.5;
+}
+.pg-sticker.s3 .pg-sticker-shape {
+  fill: var(--green-900);
+  stroke: var(--sun);
+  stroke-width: 2.2;
+}
+
+.pg-sticker-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.2cqw;
+  padding: 0 3.6cqw;
+  text-align: center;
+  white-space: nowrap;
+}
+.pg-sticker-copy small {
+  font: 700 max(8px, 1.7cqw) / 1 var(--font-cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.pg-sticker-copy strong {
+  font: 400 7.4cqw / 0.9 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.pg-sticker.s1 .pg-sticker-copy { color: #17140c; }
+.pg-sticker.s2 .pg-sticker-copy { color: #fefcf7; }
+.pg-sticker.s3 .pg-sticker-copy { color: var(--sun); }
+
+/* Crisp retail barcode footer */
+.pg-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding: 1.4cqw 2.4cqw 1.6cqw;
+  border-top: 1px solid rgb(0 56 42 / 0.12);
+}
+.pg-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35cqw;
+  height: 2.4cqw;
+}
+.pg-bars i {
+  display: block;
+  width: calc(var(--w) * 0.28cqw);
+  background: #17140c;
+  opacity: 0.82;
+}
+.pg-ean {
+  color: #55655e;
+  font: 700 max(8px, 1.55cqw) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ---------- Bottom status / savings pill --------------------------------- */
+.pg-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2.8cqw;
+  padding: 1.2cqw 2.4cqw;
+  border-radius: 999px;
+  border: 1px solid rgb(246 240 219 / 0.22);
+  background: rgb(0 40 30 / 0.9);
+  color: var(--cream);
+  box-shadow: 0 1.4cqw 2.4cqw -0.8cqw rgb(0 22 16 / 0.55);
+  white-space: nowrap;
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.3s var(--spring);
+}
+.price-gun:hover .pg-status {
+  transform: translateY(-0.3cqw);
+}
+.price-gun[data-step="3"] .pg-status {
+  border-color: #17140c;
+  background: var(--sun);
+  color: #17140c;
+}
+
+.pg-hint,
+.pg-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4cqw;
+  font: 700 max(11px, 2.35cqw) / 1.1 var(--font-cond);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pg-tag-ico {
+  width: 2.4cqw;
+  height: 2.4cqw;
+  min-width: 12px;
+  min-height: 12px;
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pg-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7cqw;
+}
+.pg-dots i {
+  display: block;
+  width: 1.2cqw;
+  height: 1.2cqw;
+  min-width: 5px;
+  min-height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.28;
+  transition: opacity 0.25s ease, scale 0.3s var(--spring);
+}
+.pg-dots i[data-on] {
+  opacity: 1;
+  scale: 1.15;
+}
+.price-gun:not([data-step="3"]) .pg-dots i[data-on] {
+  background: var(--sun);
+}
+
+@media (max-width: 560px) {
+  .price-gun { width: 74cqw; }
+  .pg-gun-wrap { width: 56cqw; margin-left: 14cqw; margin-bottom: -7.2cqw; }
+  .pg-card { width: 52cqw; }
+  .pg-sticker { width: 41cqw; height: 16.5cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-gun,
+  .pg-gun-wrap,
+  .pg-spool,
+  .pg-trigger,
+  .pg-card,
+  .pg-strike,
+  .pg-status,
+  .pg-dots i {
+    transition: none;
+    animation: none;
+  }
+  .pg-sticker,
+  .pg-impact line {
+    animation: none;
+  }
+}

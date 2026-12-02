@@ -8,10 +8,11 @@ import { LoadBoundary } from "./LoadBoundary";
 import { useLang, useT } from "./i18n";
 import { appStrings } from "./i18n/strings/App";
 import { Mix } from "./Mix";
-import { PageSwap, type Swap } from "./PageSwap";
 import { Peel } from "./Peel";
 import { pageUrl, routeFromLocation } from "./navigation";
 import { revealIn } from "./reveal";
+
+type Navigation = { to: Page; anchor?: string; n: number; history?: boolean };
 
 const loadAbout = () => import("./AboutPage");
 const loadSuppliers = () => import("./Suppliers");
@@ -316,11 +317,9 @@ export default function App() {
   const [store, setStore] = useState(0);
   useReveal(page);
 
-  const [swap, setSwap] = useState<Swap | null>(null);
   const sequence = useRef(0);
   const readyPage = useRef<Page | null>(null);
   const readyWaiters = useRef(new Set<() => void>());
-  const swapping = useRef(false);
   const committedRoute = useRef(routeFromLocation(window.location));
   const contactReturnFocus = useRef<HTMLElement | null>(null);
   const [navigationError, setNavigationError] = useState(false);
@@ -364,7 +363,7 @@ export default function App() {
     }
     window.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
   };
-  const cover = async (next: Swap, smooth = false) => {
+  const cover = async (next: Navigation, smooth = false) => {
     await loadPage(next.to);
     if (next.n !== sequence.current) return;
     if (readyPage.current !== next.to) readyPage.current = null;
@@ -385,20 +384,15 @@ export default function App() {
     }
   };
 
-  // Fetch the destination while the sticker lands, and peel only after it has rendered.
+  // Navigate directly to the destination page without a fullscreen transition overlay.
   const go = (nextPage: Page, anchor?: string, history = true) => {
-    if (swapping.current) return;
     setNavigationError(false);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const samePage = nextPage === page;
-    const next: Swap = { to: nextPage, anchor, n: nextSequence(), history };
-    void loadPage(nextPage).catch(() => {});
-    if (samePage || reduce) {
-      void cover(next, samePage && !reduce).catch(() => { if (next.n === sequence.current) setNavigationError(true); });
-    } else {
-      swapping.current = true;
-      setSwap(next);
-    }
+    const next: Navigation = { to: nextPage, anchor, n: nextSequence(), history };
+    void cover(next, samePage && !reduce).catch(() => {
+      if (next.n === sequence.current) setNavigationError(true);
+    });
   };
   const navigate = (nextPage: Page) => go(nextPage);
   // Contact is a side panel over whatever page you are on.
@@ -432,9 +426,7 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       const route = routeFromLocation(window.location);
-      const next: Swap = { to: route.page, anchor: route.anchor, n: nextSequence(), history: false };
-      swapping.current = false;
-      setSwap(null);
+      const next: Navigation = { to: route.page, anchor: route.anchor, n: nextSequence(), history: false };
       const isContact = route.anchor === "contact";
       if (isContact) setContactMounted(true);
       setContact((c) => ({ ...c, open: isContact }));
@@ -462,16 +454,6 @@ export default function App() {
           </LoadBoundary>
         </div>
         <Footer onNavigate={go} onContact={() => openContact()} />
-        <PageSwap swap={swap} onCover={async (next) => {
-          try { await cover(next); }
-          catch (error) { if (next.n === sequence.current) setNavigationError(true); throw error; }
-        }} onDone={() => { swapping.current = false; setSwap(null); }} onCancel={() => {
-          nextSequence();
-          swapping.current = false;
-          setPage(committedRoute.current.page);
-          setSwap(null);
-          setNavigationError(true);
-        }} />
         {navigationError && <LoadingPage failed compact />}
       </div>
       {contactMounted && <LoadBoundary fallback={contact.open ? <ContactLoading failed onClose={closeContact} /> : null}>

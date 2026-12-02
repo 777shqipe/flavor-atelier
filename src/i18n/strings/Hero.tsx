@@ -58,6 +58,23 @@ export const heroStrings = defineStrings({
       hint: "Cut the spot",
       ariaLabel: "Apple with an overripe spot — Since 1995, fighting food waste. Click to slice off the spot.",
     },
+    priceGun: {
+      cardEyebrow: "Since ’95 · Rescued",
+      rrpLabel: "Shelf price",
+      basePrice: "$12.00",
+      hint: "Click to mark down",
+      stages: [
+        { price: "$5.00", tag: "Markdown", saved: "−58% · Save $7.00" },
+        { price: "$2.50", tag: "Big drop", saved: "−79% · Save $9.50" },
+        { price: "$1.00", tag: "CBM steal", saved: "−92% · Same food, zero waste" },
+      ],
+      ariaLabel: (step: number, price: string) =>
+        step === 0
+          ? "Price gun over $12.00 shelf tag. Click to stamp a markdown."
+          : step < 3
+            ? `Marked down to ${price}. Click to mark down further.`
+            : `Marked down to ${price}. Click to reset shelf price.`,
+    },
   },
   vi: {
     lines: [<>Đồ ăn ngon.</>, <>Giá {squiggle("hời.")}</>, <>Bớt {marker("lãng phí.")}</>],
@@ -102,6 +119,23 @@ export const heroStrings = defineStrings({
       hint: "Cắt chỗ dập",
       ariaLabel: "Quả táo có vết chín sẫm — Từ 1995, chống lãng phí thực phẩm. Nhấn để cắt bỏ phần dập.",
     },
+    priceGun: {
+      cardEyebrow: "Từ ’95 · Giải cứu",
+      rrpLabel: "Giá gốc",
+      basePrice: "$12.00",
+      hint: "Nhấn để giảm giá",
+      stages: [
+        { price: "$5.00", tag: "Giảm giá", saved: "−58% · Tiết kiệm $7.00" },
+        { price: "$2.50", tag: "Giảm sâu", saved: "−79% · Tiết kiệm $9.50" },
+        { price: "$1.00", tag: "Giá hời CBM", saved: "−92% · Vẫn ngon, không lãng phí" },
+      ],
+      ariaLabel: (step: number, price: string) =>
+        step === 0
+          ? "Máy bấm giá trên thẻ giá $12.00. Nhấn để dán nhãn giảm giá."
+          : step < 3
+            ? `Đã giảm còn ${price}. Nhấn để giảm thêm.`
+            : `Đã giảm còn ${price}. Nhấn để quay lại giá ban đầu.`,
+    },
   },
   zh: {
     lines: [<>好食材。</>, <>更{squiggle("实惠。")}</>, <>少{marker("浪费。")}</>],
@@ -137,6 +171,23 @@ export const heroStrings = defineStrings({
       underSub: "1995 年起对抗食物浪费",
       hint: "切掉小斑点",
       ariaLabel: "带有一点熟斑的苹果 — 1995 年起对抗食物浪费。点击切掉小斑点。",
+    },
+    priceGun: {
+      cardEyebrow: "始于 ’95 · 抢救好食",
+      rrpLabel: "货架原价",
+      basePrice: "$12.00",
+      hint: "点击打折贴标",
+      stages: [
+        { price: "$5.00", tag: "直降", saved: "−58% · 立省 $7.00" },
+        { price: "$2.50", tag: "大减价", saved: "−79% · 立省 $9.50" },
+        { price: "$1.00", tag: "CBM 惊喜价", saved: "−92% · 同等美味，零浪费" },
+      ],
+      ariaLabel: (step: number, price: string) =>
+        step === 0
+          ? "标价枪正对准 $12.00 货架价签。点击贴上折扣标签。"
+          : step < 3
+            ? `已降价至 ${price}。点击继续降价。`
+            : `已降价至 ${price}。点击重置为原价。`,
     },
   },
   it: {
@@ -183,6 +234,23 @@ export const heroStrings = defineStrings({
       hint: "Taglia il punto",
       ariaLabel: "Mela con un punto maturo — Dal 1995 contro lo spreco alimentare. Clicca per tagliare via il pezzettino.",
     },
+    priceGun: {
+      cardEyebrow: "Dal ’95 · Salvato",
+      rrpLabel: "Prezzo pieno",
+      basePrice: "$12.00",
+      hint: "Clicca per ribassare",
+      stages: [
+        { price: "$5.00", tag: "Ribasso", saved: "−58% · Risparmi $7.00" },
+        { price: "$2.50", tag: "Super calo", saved: "−79% · Risparmi $9.50" },
+        { price: "$1.00", tag: "Affare CBM", saved: "−92% · Stesso cibo, zero sprechi" },
+      ],
+      ariaLabel: (step: number, price: string) =>
+        step === 0
+          ? "Prezzatrice sopra il cartellino da $12.00. Clicca per applicare il ribasso."
+          : step < 3
+            ? `Prezzo ribassato a ${price}. Clicca per ribassare ancora.`
+            : `Prezzo ribassato a ${price}. Clicca per ripristinare il prezzo pieno.`,
+    },
   },
   ja: {
     lines: [<>いい食材。</>, <>もっと{squiggle("お得。")}</>, <>ムダ{marker("控えめ。")}</>],
@@ -226,6 +294,23 @@ export const heroStrings = defineStrings({
       underSub: "95年から食品ロスと戦う",
       hint: "傷んだ所をカット",
       ariaLabel: "少し熟した部分があるリンゴ — 1995年から食品ロスと戦う。クリックして傷んだ部分をカット。",
+    },
+    priceGun: {
+      cardEyebrow: "1995年〜 · レスキュー品",
+      rrpLabel: "通常価格",
+      basePrice: "$12.00",
+      hint: "クリックして値下げ",
+      stages: [
+        { price: "$5.00", tag: "値下げ", saved: "−58% · $7.00お得" },
+        { price: "$2.50", tag: "大幅割引", saved: "−79% · $9.50お得" },
+        { price: "$1.00", tag: "CBM特価", saved: "−92% · 品質そのまま、ロスゼロ" },
+      ],
+      ariaLabel: (step: number, price: string) =>
+        step === 0
+          ? "$12.00の値札の上にある値札ガン。クリックして値下げラベルを貼る。"
+          : step < 3
+            ? `${price}に値下げされました。クリックしてさらに値下げ。`
+            : `${price}に値下げされました。クリックして通常価格に戻す。`,
     },
   },
 });

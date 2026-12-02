@@ -8,7 +8,6 @@ import {
   type FormEvent,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
 } from "react";
 import { contactPanelStrings } from "./i18n/strings/ContactPanel";
 import { supplierDealStrings } from "./i18n/strings/SupplierDeal";
@@ -19,10 +18,10 @@ import { useOpenStatus } from "./useOpenStatus";
 import "./contact.css";
 
 /**
- * Contact sheet on a big clipboard that rises from the bottom of the screen,
- * filled in one step at a time: need → details → reply-to → review.
+ * Contact sheet modal centered over the dark backdrop, filled in one step at a
+ * time: need → details → reply-to → review.
  * On wide screens the store phones sit top-right and the supplier perks
- * are stuck around it as stickers you can peel and move.
+ * sit around it as compact peelable stickers.
  */
 
 export type Topic = "stock" | "shop" | "other";
@@ -31,155 +30,7 @@ export type Topic = "stock" | "shop" | "other";
 const TOPICS: Array<{ id: Topic }> = [{ id: "stock" }, { id: "shop" }, { id: "other" }];
 
 const STEPS = ["need", "details", "reply", "review"] as const;
-
-const INK = "#141414";
-const CREAM = "#fff6e6";
-const r1 = (n: number) => Math.round(n * 10) / 10;
-
-/** Postage-stamp outline: a rectangle with round perforation bites along every edge. */
-function stampPath(x0: number, y0: number, x1: number, y1: number, r: number, across: number, down: number) {
-  let d = `M${x0} ${y0}`;
-  const edge = (ax: number, ay: number, bx: number, by: number, n: number) => {
-    const len = Math.hypot(bx - ax, by - ay);
-    const [ux, uy] = [(bx - ax) / len, (by - ay) / len];
-    for (let i = 0; i < n; i += 1) {
-      const t = (i + 0.5) / n;
-      const [cx, cy] = [ax + (bx - ax) * t, ay + (by - ay) * t];
-      d += `L${r1(cx - ux * r)} ${r1(cy - uy * r)}A${r} ${r} 0 0 0 ${r1(cx + ux * r)} ${r1(cy + uy * r)}`;
-    }
-    d += `L${bx} ${by}`;
-  };
-  edge(x0, y0, x1, y0, across);
-  edge(x1, y0, x1, y1, down);
-  edge(x1, y1, x0, y1, across);
-  edge(x0, y1, x0, y0, down);
-  return `${d}Z`;
-}
-
-/** Flower outline: round petals bulging out between points on a circle. */
-function flowerPath(cx: number, cy: number, R: number, r: number, petals: number) {
-  const at = (k: number) => {
-    const a = (k / petals) * Math.PI * 2 - Math.PI / 2;
-    return `${r1(cx + R * Math.cos(a))} ${r1(cy + R * Math.sin(a))}`;
-  };
-  let d = `M${at(0)}`;
-  for (let k = 1; k <= petals; k += 1) d += `A${r} ${r} 0 1 1 ${at(k)}`;
-  return `${d}Z`;
-}
-
-/**
- * The stepper's stickers, one die-cut shape per step: price tag, round sticker,
- * postage stamp, flower. `d` is the outline (it also draws the white border,
- * the back of the sticker and its mark on the liner); `art` is printed on top.
- */
-type StepStickerArt = { d: string; turn?: number; fill: string; art: ReactNode };
-
-const STEP_STICKERS: StepStickerArt[] = [
-  {
-    d: "M12 50L32 28H82Q86 28 86 32V68Q86 72 82 72H32Z",
-    turn: -40,
-    fill: "#e3261b",
-    art: (
-      <>
-        <circle cx="30" cy="50" r="5.5" fill={CREAM} stroke={INK} strokeWidth="2.4" />
-        <path
-          d="M60 61C49 54 45 48 47.5 43.5C50 39 56 39.5 60 44.5C64 39.5 70 39 72.5 43.5C75 48 71 54 60 61Z"
-          fill={CREAM}
-          transform="rotate(40 60 50)"
-        />
-      </>
-    ),
-  },
-  {
-    d: "M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0Z",
-    fill: "#a98bf3",
-    art: (
-      <g transform="rotate(-45 50 50)" stroke={INK} strokeWidth="2.2">
-        <path d="M33 43H67V57H33Z" fill="#f6b531" />
-        <path d="M33 50H67" strokeOpacity="0.3" />
-        <path d="M67 43H72V57H67Z" fill="#d7dbe0" />
-        <path d="M72 43H76Q79 43 79 46V54Q79 57 76 57H72Z" fill="#ff8fb1" />
-        <path d="M33 43L21 50L33 57Z" fill="#f3d9a4" />
-        <path d="M25.3 47.5L21 50L25.3 52.5Z" fill={INK} />
-      </g>
-    ),
-  },
-  {
-    d: stampPath(18, 14, 82, 86, 3.4, 6, 7),
-    fill: "#6bb8ff",
-    art: (
-      <>
-        <rect x="26" y="22" width="48" height="56" rx="2" fill="none" stroke={CREAM} strokeWidth="2" />
-        <rect x="32" y="38" width="36" height="25" rx="2.5" fill={CREAM} stroke={INK} strokeWidth="2.2" />
-        <path d="M33 40L50 53L67 40" fill="none" stroke={INK} strokeWidth="2.2" />
-        <circle cx="50" cy="53" r="3.6" fill="#e3261b" stroke={INK} strokeWidth="1.6" />
-      </>
-    ),
-  },
-  {
-    d: flowerPath(50, 50, 26, 11, 8),
-    fill: "#f6b531",
-    art: (
-      <>
-        <circle cx="50" cy="50" r="15" fill={CREAM} stroke={INK} strokeWidth="2.4" />
-        <path d="M38 50Q50 40 62 50Q50 60 38 50Z" fill="#fff" stroke={INK} strokeWidth="2.2" />
-        <circle cx="50" cy="50" r="4.2" fill={INK} />
-        <circle cx="51.6" cy="48.4" r="1.3" fill="#fff" />
-      </>
-    ),
-  },
-];
 const LAST = STEPS.length - 1;
-
-/**
- * One stop on the stepper. While the step is ahead or current it is a sticker;
- * once done it peels off from the bottom-right corner and flies away, leaving
- * its outline on the liner with a tick. The CSS drives it all from data-state.
- */
-const StepSticker = memo(function StepSticker({ art, id }: { art: StepStickerArt; id: string }) {
-  const turn = art.turn ? `rotate(${art.turn} 50 50)` : undefined;
-  return (
-    <span className="ct-sticker" aria-hidden="true">
-      <svg className="ct-sticker-liner" viewBox="0 0 100 100">
-        <path className="ct-sticker-ghost" d={art.d} transform={turn} />
-        <path className="ct-sticker-cut" d={art.d} transform={turn} />
-        <path className="ct-sticker-tick" d="M30 52l13 13 27-30" pathLength={1} />
-      </svg>
-      <span className="ct-sticker-art">
-        <span className="ct-sticker-face">
-          <svg viewBox="0 0 100 100">
-            <defs>
-              <linearGradient id={`${id}-shade`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.32" />
-                <stop offset="0.42" stopColor="#fff" stopOpacity="0" />
-                <stop offset="0.62" stopColor={INK} stopOpacity="0" />
-                <stop offset="1" stopColor={INK} stopOpacity="0.2" />
-              </linearGradient>
-              <linearGradient id={`${id}-back`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset="0.55" stopColor="#f1ede3" />
-                <stop offset="1" stopColor="#d6cfbf" />
-              </linearGradient>
-            </defs>
-            <g transform={turn} strokeLinejoin="round" strokeLinecap="round">
-              <path d={art.d} fill="#fff" stroke="#fff" strokeWidth="14" />
-              <path d={art.d} fill={art.fill} stroke={INK} strokeWidth="2.6" />
-              <path d={art.d} fill={`url(#${id}-shade)`} />
-              {art.art}
-            </g>
-          </svg>
-        </span>
-        <span className="ct-sticker-lift">
-          <span className="ct-sticker-flap">
-            <svg viewBox="0 0 100 100">
-              <path d={art.d} transform={turn} fill={`url(#${id}-back)`} stroke={`url(#${id}-back)`} strokeWidth="14" strokeLinejoin="round" />
-            </svg>
-          </span>
-        </span>
-      </span>
-    </span>
-  );
-});
 
 type Fields = {
   name: string;
@@ -208,74 +59,29 @@ function check(step: number, values: Fields): Errors {
   return errors;
 }
 
-/** Bulldog clip that holds the contact sheet: brushed steel plate, wire lever, two rivets. */
-const Clip = memo(function Clip({ className = "" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 200 84" aria-hidden="true">
-      <defs>
-        <linearGradient id="ct-clip-steel" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f4f7f5" />
-          <stop offset="0.45" stopColor="#c3ccc7" />
-          <stop offset="0.55" stopColor="#a9b4ae" />
-          <stop offset="1" stopColor="#d6ddd9" />
-        </linearGradient>
-        <radialGradient id="ct-clip-rivet" cx="0.35" cy="0.35" r="0.7">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#7f8c85" />
-        </radialGradient>
-      </defs>
-      <g strokeLinejoin="round" strokeLinecap="round">
-        <path d="M58 40C52 2 148 2 142 40" fill="none" stroke="#1c2421" strokeWidth="7" />
-        <path d="M58 40C52 2 148 2 142 40" fill="none" stroke="#e8edea" strokeWidth="2.6" />
-        <path d="M14 34h172l-9 36a7 7 0 0 1-6.8 5.4H29.8A7 7 0 0 1 23 70z" fill="url(#ct-clip-steel)" stroke="#1c2421" strokeWidth="2.6" />
-        <path d="M22 41h156" stroke="#fff" strokeWidth="3" opacity="0.75" />
-        <path d="M27 66h146" stroke="#6f7c75" strokeWidth="2" opacity="0.45" />
-        <circle cx="38" cy="54" r="5" fill="url(#ct-clip-rivet)" stroke="#1c2421" strokeWidth="1.8" />
-        <circle cx="162" cy="54" r="5" fill="url(#ct-clip-rivet)" stroke="#1c2421" strokeWidth="1.8" />
-      </g>
-    </svg>
-  );
-});
-
-/** Little illustrated stickers for the three desks: boxes on a pallet, a shopfront, a chat bubble. */
+/** Clean monochrome stroke icons for the three desks: shipping box, storefront, chat bubble. */
 function TopicIcon({ id }: { id: Topic }) {
   if (id === "stock") {
     return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M5 38h38v4H5z" fill="#b98a52" />
-        <path d="M8 42v3M24 42v3M40 42v3" />
-        <path d="M7 24h17v14H7z" fill="#e7c48d" />
-        <path d="M24 24h17v14H24z" fill="#d9ad6c" />
-        <path d="M14.5 24v6M31.5 24v6" stroke="#9b6c33" />
-        <path d="M14 9h20v15H14z" fill="#f6d9a0" />
-        <path d="M24 9v6" stroke="#9b6c33" />
-        <path d="M27 17.5l5-2.5 3.5 5.5-5 2.5z" fill="#e3261b" />
-        <circle cx="30.4" cy="17.6" r="0.9" fill="#fffdf6" stroke="none" />
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+        <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
       </svg>
     );
   }
   if (id === "shop") {
     return (
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M9 20h30v22H9z" fill="#fffdf6" />
-        <path d="M6 12h36l-1 7a3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-6 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0z" fill="#e3261b" />
-        <path d="M13 12l-1 7.2M20 12l-.5 7.4M28 12l.5 7.4M35 12l1 7.2" stroke="#fffdf6" strokeWidth="3" />
-        <path d="M6 12h36l-1 7a3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-6 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0z" fill="none" />
-        <path d="M8 6h32l2 6H6z" fill="#00593f" />
-        <path d="M13 27h8v7h-8z" fill="#bfdde4" />
-        <path d="M26 27h9v15h-9z" fill="#9cad9b" />
-        <circle cx="32.5" cy="35" r="0.9" fill="#00382a" stroke="none" />
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9l1.5-5h15L21 9" />
+        <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+        <path d="M5 12v8h14v-8" />
+        <path d="M10 20v-5h4v5" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M27 22h13a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-2v5l-6-5h-5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3z" fill="#c9d6c8" />
-      <path d="M8 8h23a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H18l-8 7v-7H8a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#f6b531" />
-      <circle cx="12.5" cy="18" r="2" fill="#00382a" stroke="none" />
-      <circle cx="19.5" cy="18" r="2" fill="#00382a" stroke="none" />
-      <circle cx="26.5" cy="18" r="2" fill="#00382a" stroke="none" />
-      <path d="M41 6v6M38 9h6" stroke="#f6b531" strokeWidth="2.4" />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z" />
     </svg>
   );
 }
@@ -582,19 +388,19 @@ export function ContactPanel({
         tabIndex={-1}
         onClick={(event) => event.target === event.currentTarget && onClose()}
       >
-        <span className="ct-ghost" aria-hidden="true">
-          {s.ghost}
-        </span>
-
         <header className="ct-head">
-          <p className="ct-eyebrow">{s.eyebrow}</p>
           <h2 id="ct-title">{s.title}</h2>
-          <p className="ct-lede">{s.lede}</p>
-          {topic !== "stock" && (
-            <button className="ct-switch" type="button" onClick={sellStock}>
-              {s.sellStock} <span aria-hidden="true">→</span>
-            </button>
-          )}
+          <p className="ct-lede">
+            {s.lede}
+            {topic !== "stock" && (
+              <>
+                {" "}
+                <button className="ct-switch" type="button" onClick={sellStock}>
+                  {s.sellStock} <span aria-hidden="true">→</span>
+                </button>
+              </>
+            )}
+          </p>
         </header>
 
         <button className="ct-close" type="button" onClick={onClose} aria-label={s.close}>
@@ -604,75 +410,42 @@ export function ContactPanel({
         </button>
 
         <div className="ct-board">
-          <span className="ct-under" aria-hidden="true" />
-          <span className="ct-under" aria-hidden="true" />
-          <Clip className="ct-clip" />
           <div className="ct-sheet">
             <div className="ct-sheet-body">
-              {/* Wax crayon: rough edges, plus speckles where the paper grain shows through. */}
-              <svg className="ct-defs" aria-hidden="true">
-                <filter id="ct-crayon" x="-10%" y="-25%" width="120%" height="150%">
-                  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="grain" />
-                  <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="rough" />
-                  <feColorMatrix in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.25" result="wax" />
-                  <feComposite in="rough" in2="wax" operator="in" />
-                </filter>
-              </svg>
               <div className="ct-docket-bar">
-                <div className="ct-docket-id">
-                  <b>{s.docket}</b>
-                  <small>
-                    {s.docketNo}
-                    {gap(lang)}
-                    {docketNo}
-                  </small>
-                </div>
+                <span className="ct-ref">
+                  {s.docketNo}
+                  {gap(lang)}
+                  {docketNo}
+                </span>
                 <div className="ct-docket-to">
                   <span>{s.docketTo}</span>
-                  <strong className="ct-crayon" key={topic}>
-                    <span className="sr-only">{current.desk}</span>
-                    <svg className="ct-crayon-fill" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
-                      <path
-                        d="M4 33L9 7L14 33L19 7L24 33L29 7L34 33L39 7L44 33L49 7L54 33L59 7L64 33L69 7L74 33L79 7L84 33L89 7L94 33L99 7L104 33L109 7L114 33"
-                        pathLength={1}
-                      />
-                    </svg>
-                    <span className="ct-crayon-word" aria-hidden="true">
-                      {[...current.desk].map((ch, i) => (
-                        <span key={i} className={ch === " " ? "ct-crayon-gap" : undefined} style={{ "--k": i } as CSSProperties}>
-                          {ch}
-                        </span>
-                      ))}
-                    </span>
+                  <strong className="ct-desk-pill" key={topic}>
+                    {current.desk}
                   </strong>
                 </div>
               </div>
 
               {sent ? (
-                <>
-                  <span className="ct-stamp" aria-hidden="true">
-                    {s.stamp}
+                <div className="ct-done">
+                  <span className="ct-check" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
                   </span>
-                  <div className="ct-done">
-                    <span className="ct-check" aria-hidden="true">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M5 12.5l4.5 4.5L19 7.5" />
-                      </svg>
-                    </span>
-                    <h3 ref={thanks} tabIndex={-1}>
-                      {s.thanks(first)}
-                    </h3>
-                    <p>{s.sentNote(current.desk.toLowerCase(), <b>{values.email.trim()}</b>)}</p>
-                    <div className="ct-done-actions">
-                      <button className="ct-send" type="button" onClick={again}>
-                        {s.sendAnother}
-                      </button>
-                      <button className="ct-text" type="button" onClick={onClose}>
-                        {s.close}
-                      </button>
-                    </div>
+                  <h3 ref={thanks} tabIndex={-1}>
+                    {s.thanks(first)}
+                  </h3>
+                  <p>{s.sentNote(current.desk.toLowerCase(), <b>{values.email.trim()}</b>)}</p>
+                  <div className="ct-done-actions">
+                    <button className="ct-send" type="button" onClick={again}>
+                      {s.sendAnother}
+                    </button>
+                    <button className="ct-text" type="button" onClick={onClose}>
+                      {s.close}
+                    </button>
                   </div>
-                </>
+                </div>
               ) : (
                 <form className="ct-form" onSubmit={submit} noValidate>
                   <nav className="ct-steps" aria-label={s.formSteps} style={{ "--p": step / LAST } as CSSProperties}>
@@ -685,7 +458,15 @@ export function ContactPanel({
                             disabled={index > reached || index === step}
                             aria-current={index === step ? "step" : undefined}
                           >
-                            <StepSticker art={STEP_STICKERS[index]} id={`ct-st${index}`} />
+                            <span className="ct-step-dot" aria-hidden="true">
+                              {index < step ? (
+                                <svg viewBox="0 0 16 16">
+                                  <path d="M3.5 8.5l3 3 6-6.5" />
+                                </svg>
+                              ) : (
+                                index + 1
+                              )}
+                            </span>
                             <span className="ct-steps-label">{s.steps[id]}</span>
                           </button>
                         </li>
@@ -701,7 +482,6 @@ export function ContactPanel({
                             {s.whatNeed}
                           </h3>
                         </legend>
-                        <p className="ct-hint">{s.pickOne}</p>
                         <div
                           className="ct-topics"
                           role="radiogroup"

@@ -1,22 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AppleCut } from "./AppleCut";
+import { PriceGun } from "./PriceGun";
 import type { Page } from "./Header";
-import { ChocBar, GoodsDefs, Gelato, Jam, OatMilk, OliveOil, Ramen, Soda } from "./HeroGoods";
+import { ChocBar, Gelato, OatMilk } from "./HeroGoods";
 import { Peel } from "./Peel";
 import { pauseWhenOffscreen } from "./offscreen";
 import { useT } from "./i18n";
 import { heroStrings } from "./i18n/strings/Hero";
 import "./hero.css";
 
-/** Seven stickers stacked back to front; the class sets position, size and tilt. */
-const STICKERS = [
-  { cls: "k-oil", Art: OliveOil },
-  { cls: "k-ramen", Art: Ramen },
-  { cls: "k-milk", Art: OatMilk },
-  { cls: "k-soda", Art: Soda },
-  { cls: "k-gelato", Art: Gelato },
-  { cls: "k-jam", Art: Jam },
-  { cls: "k-choc", Art: ChocBar },
+/** Three smaller flat products tucked into the background for visual fill. */
+const BG_GOODS = [
+  { cls: "bg-milk", Art: OatMilk },
+  { cls: "bg-gelato", Art: Gelato },
+  { cls: "bg-choc", Art: ChocBar },
 ] as const;
 
 /** Markdown stickers, each stuck over the shelf price it beat. Peel one to see. */
@@ -80,7 +76,6 @@ export function Hero({ onNavigate }: { onNavigate: (page: Page) => void }) {
         </div>
 
         <div className="hero-stage">
-          <GoodsDefs />
           <div className="disc" aria-hidden="true">
             <i className="disc-rays" />
             <i className="disc-ring" />
@@ -93,22 +88,15 @@ export function Hero({ onNavigate }: { onNavigate: (page: Page) => void }) {
             </svg>
           </span>
 
-          {STICKERS.map(({ cls, Art }, index) => (
-            <button
+          {BG_GOODS.map(({ cls, Art }, index) => (
+            <span
               key={cls}
-              className={`stk ${cls}`}
-              type="button"
-              aria-label={s.stickerLink(s.stickers[index])}
-              style={{ "--e": `${index * 90 + 300}ms` } as CSSProperties}
-              onClick={toFinds}
+              className={`bg-good ${cls}`}
+              aria-hidden="true"
+              style={{ "--e": `${index * 110 + 260}ms` } as CSSProperties}
             >
-              {/* The float is on a span, not on the <svg>: Chrome runs it on the GPU there but keeps an <svg> on the main thread. */}
-              <span className="stk-bob">
-                <span className="stk-in">
-                  <Art />
-                </span>
-              </span>
-            </button>
+              <Art flat />
+            </span>
           ))}
 
           {BURSTS.map((b, index) => (
@@ -132,7 +120,7 @@ export function Hero({ onNavigate }: { onNavigate: (page: Page) => void }) {
               </Peel>
             </div>
           ))}
-          <AppleCut className="hero-apple" copy={s.apple} />
+          <PriceGun className="hero-gun" copy={s.priceGun} />
         </div>
       </div>
 

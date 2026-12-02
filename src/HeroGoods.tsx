@@ -25,10 +25,10 @@ function zigV(y0: number, y1: number, x: number, a: number, n: number) {
   return d;
 }
 
-function Art({ box, children }: { box: string; children: ReactNode }) {
+function Art({ box, flat, children }: { box: string; flat?: boolean; children: ReactNode }) {
   return (
     <svg viewBox={box} overflow="visible" aria-hidden="true" focusable="false">
-      <g filter="url(#hg-die)" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+      <g filter={flat ? undefined : "url(#hg-die)"} stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
         {children}
       </g>
     </svg>
@@ -66,13 +66,13 @@ export function GoodsDefs() {
   );
 }
 
-export function Soda() {
+export function Soda({ flat }: { flat?: boolean } = {}) {
   const rays = Array.from({ length: 8 }, (_, i) => {
     const a = (i * Math.PI) / 4;
     return { x: 42 + Math.cos(a) * 9.4, y: 81 + Math.sin(a) * 9.4 };
   });
   return (
-    <Art box="0 0 84 150">
+    <Art box="0 0 84 150" flat={flat}>
       <path d="M21 12h42l7 12H14z" fill="#e3e6ea" />
       <rect x="34" y="14.5" width="16" height="6" rx="3" fill="#b4bac2" strokeWidth="1.4" />
       <rect x="14" y="24" width="56" height="5" fill="#bcc2c9" />
@@ -100,9 +100,9 @@ export function Soda() {
   );
 }
 
-export function Ramen() {
+export function Ramen({ flat }: { flat?: boolean } = {}) {
   return (
-    <Art box="0 0 128 146">
+    <Art box="0 0 128 146" flat={flat}>
       <path d={`M16 118Q64 124 112 118V130${zig(112, 16, 130, -4, 12)}Z`} fill="#a3170f" />
       <path d={`M12 28V14${zig(12, 116, 14, 4, 13)}V28Q64 22 12 28Z`} fill="#a3170f" />
       <g stroke="rgb(0 0 0 / 0.28)" strokeWidth="1">
@@ -143,10 +143,10 @@ export function Ramen() {
   );
 }
 
-export function ChocBar() {
+export function ChocBar({ flat }: { flat?: boolean } = {}) {
   const body = "M22 18H132l-4 6 5 5-4 6 4 5-5 6 4 5-4 6 4 5H22Z";
   return (
-    <Art box="0 0 180 80">
+    <Art box="0 0 180 80" flat={flat}>
       <rect x="126" y="24" width="40" height="33" rx="4" fill="#6b3a1e" />
       <g stroke="none">
         <rect x="130" y="27" width="10" height="27" rx="2" fill="#85502c" />
@@ -176,11 +176,11 @@ export function ChocBar() {
   );
 }
 
-export function OliveOil() {
+export function OliveOil({ flat }: { flat?: boolean } = {}) {
   const glass =
     "M29 33H43V46Q43 54 51 60Q58 66 58 78V160Q58 168 50 168H22Q14 168 14 160V78Q14 66 21 60Q29 54 29 46Z";
   return (
-    <Art box="0 0 72 176">
+    <Art box="0 0 72 176" flat={flat}>
       <rect x="26" y="8" width="20" height="16" rx="2.5" fill="#d9a62e" />
       <g stroke="rgb(0 0 0 / 0.25)" strokeWidth="1">
         {[30.5, 34.5, 38.5, 42.5].map((x) => (
@@ -211,9 +211,9 @@ export function OliveOil() {
   );
 }
 
-export function OatMilk() {
+export function OatMilk({ flat }: { flat?: boolean } = {}) {
   return (
-    <Art box="0 0 100 168">
+    <Art box="0 0 100 168" flat={flat}>
       <path d="M62 54L86 46V152L62 160Z" fill="#bcd9f0" />
       <path d="M62 120c8-4 16-6 24-8V152L62 160Z" fill="#4f9be0" stroke="none" />
       <g stroke="rgb(31 79 134 / 0.4)" strokeWidth="1.2">
@@ -245,9 +245,9 @@ export function OatMilk() {
   );
 }
 
-export function Jam() {
+export function Jam({ flat }: { flat?: boolean } = {}) {
   return (
-    <Art box="0 0 112 128">
+    <Art box="0 0 112 128" flat={flat}>
       <path d="M22 48H90V54Q100 58 100 70V108Q100 122 86 122H26Q12 122 12 108V70Q12 58 22 54Z" fill="#c41d38" />
       <rect x="20" y="44" width="72" height="10" rx="3" fill="#9c1229" />
       <path
@@ -283,10 +283,10 @@ export function Jam() {
   );
 }
 
-export function Gelato() {
+export function Gelato({ flat }: { flat?: boolean } = {}) {
   const body = "M18 32H106L97 100Q62 108 27 100Z";
   return (
-    <Art box="0 0 124 116">
+    <Art box="0 0 124 116" flat={flat}>
       <path d={body} fill="#ffb3c9" />
       <path d="M19.5 46H104.5L101 84H23Z" fill={CREAM} stroke="none" />
       <line x1="19.5" y1="46" x2="104.5" y2="46" strokeWidth="1.4" />

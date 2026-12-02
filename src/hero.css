@@ -69,9 +69,6 @@
 .button.ghost:hover { background: rgb(246 240 219 / 0.12); box-shadow: inset 0 0 0 1.5px var(--cream); }
 .button.ghost svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.4s var(--spring); }
 .button.ghost:hover svg { translate: 0 3px; }
-.stk:focus-visible,
-.apple-cut:focus-visible { outline: none; }
-.apple-cut:focus-visible .ac-hint { box-shadow: 0 0 0 3px var(--cream), 0 2px 0 3px var(--ink); }
 
 /* ---------- sticker stage (everything in cqw) ------------------------- */
 /* Pulled left so it sits right next to the headline. */
@@ -108,31 +105,30 @@
 .ring-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ring-art .orbit-dot { fill: var(--cream); stroke: none; }
 
-.stk { position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; }
-.stk-in {
-  display: block;
+/* Subtle flat background fill products (no 3D shadow, no die-cut rim, non-interactive). */
+.bg-good {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
   rotate: var(--r);
-  filter: drop-shadow(0 0.5cqw 0.5cqw rgb(0 30 22 / 0.22)) drop-shadow(0 2.6cqw 2.2cqw rgb(0 30 22 / 0.32));
-  transition: filter 0.5s var(--ease-out);
-  transition: translate 1.15s var(--bounce) var(--e), scale 1.15s var(--bounce) var(--e), opacity 0.5s ease var(--e);
+  opacity: 0.46;
+  filter: saturate(0.82);
+  scale: 1;
+  transition: opacity 0.8s ease var(--e), scale 0.9s var(--ease-out) var(--e);
 }
-.hero:not([data-ready]) .stk-in { opacity: 0; translate: 0 -30cqw; scale: 0.6; }
-.stk-bob { display: block; animation: hero-float 6s ease-in-out infinite alternate; animation-delay: var(--f, 0s); }
-.stk svg { display: block; width: 100%; height: auto; transition: scale 0.5s var(--spring), rotate 0.5s var(--spring); }
-.stk:hover { z-index: 9; }
-/* The float stops under the pointer. (The old rotate: 3deg here never showed: the paused float's own rotate overrode it.) */
-.stk:hover .stk-bob { animation-play-state: paused; }
-.stk:hover svg { scale: 1.1; }
-.stk:hover .stk-in { filter: drop-shadow(0 0.8cqw 0.8cqw rgb(0 30 22 / 0.2)) drop-shadow(0 4cqw 3cqw rgb(0 30 22 / 0.38)); }
-@keyframes hero-float { from { translate: 0 -0.7cqw; rotate: -1deg; } to { translate: 0 0.7cqw; rotate: 1deg; } }
-/* back row: oil, ramen; middle: milk, soda, gelato; front: jam, choc */
-.stk.k-oil { --d: 10; --r: -7deg; --f: -1s; left: 23cqw; top: 5cqw; width: 14cqw; }
-.stk.k-ramen { --d: 14; --r: 7deg; --f: -2.4s; left: 30cqw; top: 8.5cqw; width: 26cqw; }
-.stk.k-milk { --d: 18; --r: -10deg; --f: -3.2s; left: 4cqw; top: 29cqw; width: 20cqw; }
-.stk.k-soda { --d: 20; --r: 11deg; --f: -0.6s; left: 74cqw; top: 52cqw; width: 15cqw; }
-.stk.k-gelato { --d: 24; --r: 7deg; --f: -4s; left: 59cqw; top: 67cqw; width: 25cqw; }
-.stk.k-jam { --d: 26; --r: -3deg; --f: -1.8s; left: 32cqw; top: 36cqw; z-index: 4; width: 30cqw; }
-.stk.k-choc { --d: 30; --r: -9deg; --f: -5s; left: 11cqw; top: 72cqw; z-index: 5; width: 42cqw; }
+.hero:not([data-ready]) .bg-good {
+  opacity: 0;
+  scale: 0.86;
+}
+.bg-good svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bg-good.bg-milk { --r: -12deg; left: 7cqw; top: 35cqw; width: 13.5cqw; }
+.bg-good.bg-gelato { --r: 10deg; left: 72cqw; top: 44cqw; width: 15.5cqw; }
+.bg-good.bg-choc { --r: -8deg; left: 13cqw; top: 76cqw; width: 22cqw; }
 
 /* Price bursts are markdown stickers: hover lifts a corner, click peels it back
    to the shelf price underneath. */
@@ -178,167 +174,6 @@
 .hb.b2 { --s: 16cqw; --r: 9deg; --e: 1140ms; left: 84cqw; top: 68cqw; }
 .hb.b2 .hb-fill { background: #7a4ce0; }
 
-/* Interactive apple + paring knife replacing the old spinning '95 badge. */
-.apple-cut {
-  position: absolute;
-  top: -14cqw;
-  right: -15cqw;
-  z-index: 8;
-  width: 56cqw;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 0.6cqw 0.6cqw rgb(0 30 22 / 0.24)) drop-shadow(0 3cqw 2.6cqw rgb(0 30 22 / 0.38));
-  scale: 1;
-  transition: scale 1s var(--bounce) 0.9s, rotate 0.45s var(--spring);
-}
-.hero:not([data-ready]) .apple-cut { scale: 0; }
-.apple-cut:hover { scale: 1.05; z-index: 10; }
-.apple-cut .ac-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.apple-cut .ac-apple { transform-origin: 68px 88px; transition: transform 0.55s var(--spring); }
-.apple-cut .ac-piece {
-  transform-origin: 96px 68px;
-  transition: transform 0.65s var(--bounce), opacity 0.55s ease;
-}
-.apple-cut .ac-piece-flesh { opacity: 0; transition: opacity 0.2s; }
-.apple-cut .ac-flesh-copy {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  scale: 0.5;
-  transition: opacity 0.35s ease 0.12s, scale 0.55s var(--bounce) 0.12s;
-}
-.apple-cut .ac-cut-guide { transition: opacity 0.25s; }
-.apple-cut .ac-knife {
-  transform-origin: 88px 26px;
-  animation: ac-knife-idle 2.2s ease-in-out infinite alternate;
-  transition: transform 0.5s var(--spring);
-}
-@keyframes ac-knife-idle {
-  from { translate: -3px -4px; rotate: -4deg; }
-  to { translate: 4px 5px; rotate: 3deg; }
-}
-.apple-cut:hover:not([data-sliced]) .ac-knife {
-  animation-play-state: paused;
-  transform: translate(6px, 8px) rotate(4deg);
-}
-
-/* Twinkling sparkles on the vibrant pink knife handle */
-.apple-cut .ac-sparkle-star {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ac-handle-twinkle 1.8s ease-in-out infinite alternate;
-}
-.apple-cut .ac-sp-2 {
-  animation-delay: 0.6s;
-}
-.apple-cut .ac-sp-3 {
-  animation-delay: 1.2s;
-}
-@keyframes ac-handle-twinkle {
-  0% { transform: scale(0.75) rotate(-10deg); opacity: 0.65; }
-  100% { transform: scale(1.25) rotate(12deg); opacity: 1; }
-}
-
-/* Sliced state: the knife cuts down along the seam, the dark spot pops off,
-   and both the flesh stamp and the under-apple ribbon appear. */
-.apple-cut[data-sliced] .ac-knife {
-  animation: none;
-  transform: translate(31px, 47px) rotate(8deg);
-}
-.apple-cut[data-sliced] .ac-piece {
-  transform: translate(27px, 31px) rotate(36deg);
-}
-.apple-cut[data-sliced] .ac-piece-flesh { opacity: 1; }
-.apple-cut[data-sliced] .ac-cut-guide { opacity: 0; }
-.apple-cut[data-sliced] .ac-flesh-copy { opacity: 1; scale: 1; }
-.apple-cut[data-sliced] .ac-apple { transform: translate(-2px, 1px) rotate(-2deg); }
-
-/* Juice/slice sparkles */
-.apple-cut .ac-sparks circle {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  scale: 0;
-  transition: transform 0.55s var(--bounce) 0.06s, opacity 0.45s ease 0.06s, scale 0.55s var(--bounce) 0.06s;
-}
-.apple-cut[data-sliced] .ac-sparks .sp-1 { opacity: 1; scale: 1; transform: translate(8px, -10px); }
-.apple-cut[data-sliced] .ac-sparks .sp-2 { opacity: 1; scale: 1; transform: translate(14px, -2px); }
-.apple-cut[data-sliced] .ac-sparks .sp-3 { opacity: 1; scale: 1; transform: translate(10px, 10px); }
-
-/* Caption / revealed text underneath the apple ("e sotto appare la scritta") */
-.apple-cut .ac-under {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  margin-top: -9cqw;
-  pointer-events: none;
-}
-.apple-cut .ac-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8cqw;
-  padding: 0.7cqw 2.2cqw;
-  border-radius: 99px;
-  background: var(--cream);
-  color: var(--ink);
-  border: 1.8px solid var(--ink);
-  box-shadow: 0 2px 0 var(--ink);
-  font: 700 max(11px, 2.5cqw) / 1.1 var(--font-cond);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  rotate: -3deg;
-  transition: opacity 0.25s ease, scale 0.35s var(--spring), translate 0.35s var(--spring);
-}
-.apple-cut .ac-mini-knife { display: inline-block; vertical-align: middle; margin-right: 0.2cqw; }
-.apple-cut[data-sliced] .ac-hint {
-  opacity: 0;
-  scale: 0.7;
-  translate: 0 -1cqw;
-  position: absolute;
-}
-.apple-cut .ac-reveal {
-  display: grid;
-  justify-items: center;
-  gap: 0.3cqw;
-  padding: 1.1cqw 2.4cqw 1.2cqw;
-  border-radius: 1.8cqw;
-  background: var(--sun);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  box-shadow: 0 0.5cqw 0 var(--ink), 0 2cqw 3cqw rgb(0 25 18 / 0.45);
-  white-space: nowrap;
-  rotate: -3deg;
-  opacity: 0;
-  scale: 0.5;
-  translate: 0 -2cqw;
-  transition: opacity 0.35s ease 0.08s, scale 0.55s var(--bounce) 0.08s, translate 0.55s var(--bounce) 0.08s;
-}
-.apple-cut:not([data-sliced]) .ac-reveal {
-  position: absolute;
-}
-.apple-cut[data-sliced] .ac-reveal {
-  opacity: 1;
-  scale: 1;
-  translate: 0 0;
-}
-.apple-cut .ac-reveal strong {
-  font: 400 max(13px, 3.2cqw) / 1 var(--font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.apple-cut .ac-reveal small {
-  font: 700 max(10px, 2.2cqw) / 1.05 var(--font-cond);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #5a3210;
-}
-
 /* ---------- stats ----------------------------------------------------- */
 .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; }
 .hero-stats li { display: grid; gap: 4px; animation: fade-up 0.9s var(--ease-out) both; animation-delay: calc(var(--n) * 90ms + 1s); }
@@ -369,7 +204,6 @@
   .hero-stage { width: 96%; max-width: 380px; margin: 2px auto 4px; }
   .hb.b1 { --s: 19.5cqw; left: -1cqw; top: 4cqw; }
   .hb.b2 { --s: 18.5cqw; left: 81cqw; top: 55cqw; }
-  .apple-cut { width: 50cqw; top: -12cqw; right: -7cqw; }
   .spark.s1 { left: 84%; top: 12%; font-size: 18px; }
   .spark.s2 { left: 4%; top: 48%; }
   .spark.s3 { right: 5%; bottom: 18%; }
@@ -390,7 +224,7 @@
   .hero-stats span { font-size: 10px; letter-spacing: 0.05em; line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spark, .hero-ghost, .stk-bob, .hb-peel, .ring-art, .disc::before, .disc-rays, .apple-cut .ac-knife { animation: none; }
+  .spark, .hero-ghost, .hb-peel, .ring-art, .disc::before, .disc-rays { animation: none; }
   .squiggle path { stroke-dashoffset: 0; }
   .marker::before { scale: 1 1; }
   .marker { color: var(--green-900); }
